@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Mail, Lock } from 'lucide-react';
 import logo from '../../assets/logo-factify.png';
-
-import api from '../services/api';
+import { supabase } from '../lib/supabase';
 
 export function Login() {
   const [email, setEmail] = useState('');
@@ -18,18 +17,21 @@ export function Login() {
     setLoading(true);
 
     try {
-      const response = await api.post('/auth/login', {
+      const { data, error: supabaseError } = await supabase.auth.signInWithPassword({
         email,
-        password
+        password,
       });
 
-      localStorage.setItem('token', response.data.token);
-      localStorage.setItem('user', JSON.stringify(response.data.user)); // Optional: store user info
+      if (supabaseError) throw supabaseError;
 
-      navigate('/home'); // Redirect to home
+      if (data.session) {
+        localStorage.setItem('token', data.session.access_token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        navigate('/home');
+      }
     } catch (err: any) {
       console.error('Login error:', err);
-      setError(err.response?.data?.message || 'Invalid email or password');
+      setError(err.message || 'Invalid email or password');
     } finally {
       setLoading(false);
     }
@@ -113,7 +115,7 @@ export function Login() {
                   Remember me
                 </label>
               </div>
-              <Link to="/forgot-password" className="text-sm text-[#1E3A8A] dark:text-[#06B6D4] hover:underline">
+              <Link to="/forgot-password" disabled className="text-sm text-[#1E3A8A] dark:text-[#06B6D4] hover:underline">
                 Forgot password?
               </Link>
             </div>

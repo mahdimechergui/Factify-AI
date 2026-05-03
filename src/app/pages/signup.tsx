@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Mail, Lock, User } from 'lucide-react';
 import logo from '../../assets/logo-factify.png';
-
-import api from '../services/api';
+import { supabase } from '../lib/supabase';
 
 export function Signup() {
   const [nom, setNom] = useState('');
@@ -20,20 +19,24 @@ export function Signup() {
     setLoading(true);
 
     try {
-      const response = await api.post('/auth/signup', {
-        nom,
-        prenom,
+      const { data, error: supabaseError } = await supabase.auth.signUp({
         email,
-        password
+        password,
+        options: {
+          data: {
+            full_name: `${prenom} ${nom}`,
+          }
+        }
       });
 
-      // localStorage.setItem('token', response.data.token);
-      // localStorage.setItem('user', JSON.stringify(response.data.user));
+      if (supabaseError) throw supabaseError;
 
-      navigate('/login'); // Redirect to login after signup
+      if (data.user) {
+        navigate('/login'); // Redirect to login
+      }
     } catch (err: any) {
       console.error('Signup error:', err);
-      setError(err.response?.data?.message || 'Failed to sign up. Please try again.');
+      setError(err.message || 'Failed to sign up. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -59,42 +62,32 @@ export function Signup() {
         <div className="bg-white dark:bg-[#0F1629] rounded-2xl shadow-lg p-8 border border-gray-200 dark:border-gray-800">
           <form onSubmit={handleSignup} className="space-y-6">
             {/* Nom Input */}
-            <div>
-              <label htmlFor="nom" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Nom
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <User className="w-5 h-5 text-gray-400" />
-                </div>
-                <input
-                  id="nom"
-                  type="text"
-                  value={nom}
-                  onChange={(e) => setNom(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 bg-gray-50 dark:bg-[#0B1120] border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] dark:focus:ring-[#06B6D4] text-gray-900 dark:text-white"
-                  placeholder="Votre nom"
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Prénom Input */}
-            <div>
-              <label htmlFor="prenom" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Prénom
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <User className="w-5 h-5 text-gray-400" />
-                </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="prenom" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Prénom
+                </label>
                 <input
                   id="prenom"
                   type="text"
                   value={prenom}
                   onChange={(e) => setPrenom(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 bg-gray-50 dark:bg-[#0B1120] border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] dark:focus:ring-[#06B6D4] text-gray-900 dark:text-white"
-                  placeholder="Votre prénom"
+                  className="w-full px-4 py-3 bg-gray-50 dark:bg-[#0B1120] border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] dark:focus:ring-[#06B6D4] text-gray-900 dark:text-white"
+                  placeholder="Prénom"
+                  required
+                />
+              </div>
+              <div>
+                <label htmlFor="nom" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Nom
+                </label>
+                <input
+                  id="nom"
+                  type="text"
+                  value={nom}
+                  onChange={(e) => setNom(e.target.value)}
+                  className="w-full px-4 py-3 bg-gray-50 dark:bg-[#0B1120] border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1E3A8A] dark:focus:ring-[#06B6D4] text-gray-900 dark:text-white"
+                  placeholder="Nom"
                   required
                 />
               </div>

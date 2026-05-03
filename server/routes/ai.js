@@ -108,7 +108,14 @@ router.post('/analyze-text', async (req, res) => {
         }
 
         const result = await aiService.analyzeText(text);
-        await aiService.saveResult(req.user.id, 'text', text.substring(0, 500), result);
+        
+        // Save to history (non-blocking)
+        try {
+            await aiService.saveResult(req.user.id, 'text', text.substring(0, 500), result);
+        } catch (saveError) {
+            console.error('⚠️ History save failed (likely RLS):', saveError.message);
+            // We continue anyway so the user gets their result
+        }
 
         res.json(formatResponse('text', result));
     } catch (error) {
@@ -134,7 +141,12 @@ router.post('/analyze-image', imageUpload.single('file'), async (req, res) => {
         }
 
         const result = await aiService.analyzeImage(req.file.path);
-        await aiService.saveResult(req.user.id, 'image', req.file.originalname, result);
+        
+        try {
+            await aiService.saveResult(req.user.id, 'image', req.file.originalname, result);
+        } catch (saveError) {
+            console.error('⚠️ History save failed:', saveError.message);
+        }
 
         cleanupFile(req.file.path);
         res.json(formatResponse('image', result));
@@ -162,7 +174,12 @@ router.post('/analyze-audio', audioUpload.single('file'), async (req, res) => {
         }
 
         const result = await aiService.analyzeAudio(req.file.path);
-        await aiService.saveResult(req.user.id, 'audio', req.file.originalname, result);
+        
+        try {
+            await aiService.saveResult(req.user.id, 'audio', req.file.originalname, result);
+        } catch (saveError) {
+            console.error('⚠️ History save failed:', saveError.message);
+        }
 
         cleanupFile(req.file.path);
         res.json(formatResponse('audio', result));
@@ -190,7 +207,12 @@ router.post('/analyze-video', videoUpload.single('file'), async (req, res) => {
         }
 
         const result = await aiService.analyzeVideo(req.file.path);
-        await aiService.saveResult(req.user.id, 'video', req.file.originalname, result);
+        
+        try {
+            await aiService.saveResult(req.user.id, 'video', req.file.originalname, result);
+        } catch (saveError) {
+            console.error('⚠️ History save failed:', saveError.message);
+        }
 
         cleanupFile(req.file.path);
         res.json(formatResponse('video', result));
@@ -230,7 +252,12 @@ router.post('/analyze-url', async (req, res) => {
         }
 
         const result = await aiService.analyzeUrl(url);
-        await aiService.saveResult(req.user.id, 'url', url, result);
+        
+        try {
+            await aiService.saveResult(req.user.id, 'url', url, result);
+        } catch (saveError) {
+            console.error('⚠️ History save failed:', saveError.message);
+        }
 
         res.json(formatResponse('url', result));
     } catch (error) {

@@ -1,6 +1,6 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
-const db = require('../config/db');
+const supabase = require('../config/supabase');
 
 const signup = async (req, res) => {
     const { nom, prenom, email, password } = req.body;

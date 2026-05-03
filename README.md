@@ -5,21 +5,21 @@ Factify AI is a cutting-edge, AI-powered content analysis platform designed to c
 ## 🚀 Key Features
 
 - **Multi-Format Analysis**: Verify content across various formats:
-  - 📝 **Text**: Detect misinformation, bias, and emotional manipulation in articles and social posts.
-  - 🖼️ **Image**: Identify deepfakes, photoshopping, and AI-generated visuals.
-  - 🎙️ **Audio**: Transcribe and analyze speech for authenticity.
-  - 🎥 **Video**: Scan frames and audio for sophisticated digital alterations.
+  - 📝 **Text**: Detect misinformation, bias, and emotional manipulation using **Llama 3.3**.
+  - 🖼️ **Image**: Real-time visual analysis using **Llama 3.2 Vision** (with automatic contextual fallback).
+  - 🎙️ **Audio**: Local transcription (Whisper) combined with AI analysis.
+  - 🎥 **Video**: Frame-by-frame and audio analysis for sophisticated alterations.
   - 🌐 **URL**: Fetch and analyze entire web pages for credibility.
 - **Detailed Insights**: Get a comprehensive **Credibility Score** (0-100), risk levels (Reliable, Suspicious, High-Risk), and AI-generated reasoning.
-- **Deepfake Detection**: Specialized algorithms to spot AI-generated faces and synthetic media.
-- **Historical Tracking**: Keep track of your previous analyses to monitor trends and sources.
+- **Historical Tracking**: Keep track of your previous analyses stored securely in **Supabase**.
+- **Modern UI**: Sleek, dark-mode first design with glassmorphism aesthetics.
 
 ## 🛠️ Tech Stack
 
 - **Frontend**: [React](https://reactjs.org/) with [Vite](https://vitejs.dev/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/) & [Lucide Icons](https://lucide.dev/)
+- **Styling**: Vanilla CSS & [Lucide Icons](https://lucide.dev/)
 - **Database**: [Supabase](https://supabase.com/) (PostgreSQL & Auth)
-- **AI Engine**: [Groq AI](https://groq.com/) (Llama 3 / Mixtral models for ultra-fast inference)
+- **AI Engine**: [Groq AI](https://groq.com/) (Llama 3.3, Llama 3.2 Vision, Mixtral)
 - **Backend**: Node.js & Express (API Layer)
 
 ## 🚦 Getting Started
@@ -27,7 +27,6 @@ Factify AI is a cutting-edge, AI-powered content analysis platform designed to c
 ### Prerequisites
 
 - Node.js (v18 or higher)
-- npm or pnpm
 - A Supabase account and project
 - A Groq AI API key
 
@@ -41,37 +40,25 @@ Factify AI is a cutting-edge, AI-powered content analysis platform designed to c
 
 2. **Install Dependencies:**
    ```bash
-   # Install frontend dependencies
    npm install
-
-   # Install server dependencies
    cd server
    npm install
    cd ..
    ```
 
-3. **Set up Environment Variables:**
-   Create a `.env` file in the root and `server/` directory:
-   ```env
-   # Frontend .env
-   VITE_SUPABASE_URL=your_supabase_url
-   VITE_SUPABASE_ANON_KEY=your_supabase_key
+3. **Database Setup:**
+   Run the SQL provided in `server/schema.sql` in your Supabase SQL Editor. Ensure Row Level Security (RLS) policies are configured to allow `INSERT` for authenticated users.
 
-   # Backend .env
-   GROQ_API_KEY=your_groq_api_key
-   SUPABASE_SERVICE_KEY=your_service_key
-   ```
+4. **Environment Variables:**
+   Create `.env` files with your keys (see `.env.example`).
 
 ### Running the App
 
-1. **Start the development server (Frontend & Backend):**
-   ```bash
-   npm start
-   ```
-   This uses `concurrently` to run both the Vite dev server and the Express backend.
+```bash
+npm start
+```
 
-2. **Access the application:**
-   Open [http://localhost:5173](http://localhost:5173) in your browser.
+Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 ## 📄 License
 
